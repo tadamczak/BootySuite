@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.0.0-dev.25 — 2026-12-05
+
+- Save the interface skin and optional heading color in Suite profiles.
+
 ## 1.0.0-dev.24 — 2026-12-05
 
 - Update shared UI integration. Requires BootyLib 0.2.0-dev.2 or later.
