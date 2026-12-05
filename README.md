@@ -12,7 +12,7 @@ Booty Suite brings installed Booty addons into one World of Warcraft 1.12 dashbo
 
 ## Installation
 
-Install `BootyLib` 0.2.0-dev.3 or later, `BootySuite` and the products you want in `Interface/AddOns`. BootyGuild, BootyRaider, BootyProfiler and BootyActionBars can each be used with BootyLib alone. Adding Suite integrates their pages, settings and Quick Menu actions automatically.
+Install `BootyLib` 0.2.0-dev.4 or later, `BootySuite` and the products you want in `Interface/AddOns`. BootyGuild, BootyRaider, BootyProfiler and BootyActionBars can each be used with BootyLib alone. Adding Suite integrates their pages, settings and Quick Menu actions automatically.
 
 ## Usage
 
@@ -20,7 +20,7 @@ Use `/bs` or `/booty` to list commands. `/bs open` or the minimap icon opens the
 
 The dashboard remembers its position and size across login and `/reload`. Minimizing keeps its expanded window bounds for restoration.
 
-Under **Settings → General → Addon UI → General**, choose **Interface skin** and **Heading color**. Choose **Use skin default** to restore the skin's colors. Saving and loading a BootySuite profile includes both preferences.
+Use **Settings → General → Addon UI → General → Interface skin** to select the shared skin. BootySuite profiles save and restore that choice.
 
 Settings groups options by addon, using the same icons as the menu. Click its cog again to close it. Under Profile, each addon has its own profile list and BootySuite has a combined list. Saving a Suite profile also saves the current addon profiles; missing selections get unique custom profiles. Loading the Suite profile selects and loads those named addon profiles. If a mapped profile was deleted, Suite recreates it from its saved backup. BootyLib has no profile list. General is the first Settings section. Reset restores preferences and keeps raid, guild and profiler history.
 

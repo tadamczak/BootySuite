@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.0.0-dev.26 — 2026-12-05
+
+- Remove Heading color from shared Settings. Suite profiles keep the skin choice.
+
 ## 1.0.0-dev.25 — 2026-12-05
 
 - Save the interface skin and optional heading color in Suite profiles.

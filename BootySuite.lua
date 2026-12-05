@@ -355,22 +355,14 @@ end
 table.insert(Shell.providers, Shell)
 local function ApplyAppearance()
     local db = Lib.Data.Ensure("lib")
-    UI.ApplySkinPreferences(db.uiSkin, db.uiHeadingAccent)
+    UI.ApplySkinPreferences(db.uiSkin)
 end
 table.insert(Shell.providers, {id = "lib", name = "BootyLib", OnSettingsProfileApplied = function(keys)
-    if keys.uiSkin or keys.uiHeadingAccent then ApplyAppearance() end
+    if keys.uiSkin then ApplyAppearance() end
 end, GetSettings = function()
     return {db = Lib.Data.Ensure("lib"), fields = {
         {key = "uiSkin", label = "Interface skin", type = "choice", path = {"Addon UI", "General"}, default = "classic",
             choices = UI.GetSkinChoices(), onChange = ApplyAppearance},
-        {key = "uiHeadingAccentChoice", label = "Heading color", type = "choice", path = {"Addon UI", "General"},
-            choices = UI.GetHeadingAccentChoices(), profile = false,
-            get = function(db) return UI.NormalizeHeadingAccent(db.uiHeadingAccent) or "skin" end,
-            set = function(value, db) db.uiHeadingAccent = UI.NormalizeHeadingAccent(value) end,
-            onChange = ApplyAppearance},
-        {key = "uiHeadingAccent", type = "choice", profileOnly = true, clearOnMissing = true,
-            get = function(db) return UI.NormalizeHeadingAccent(db.uiHeadingAccent) end,
-            set = function(value, db) db.uiHeadingAccent = UI.NormalizeHeadingAccent(value) end},
         {key = "chatActionLogs", label = "Chat action logs", type = "checkbox", path = {"Addon UI", "General"}},
         {key = "suppressLoginMessage", label = "Suppress login message", type = "checkbox", path = {"Addon UI", "General"}},
     }}
