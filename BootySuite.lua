@@ -1,5 +1,5 @@
 local Suite, Lib, UI = BootySuite, BootyLib, BootyLib.UI.ComponentsAPI
-local Shell = {id = "suite", name = "BootySuite", apiVersion = 1, hosts = {}, entries = {}, views = {}, controllers = {}, order = {}, providers = {}}
+local Shell = {id = "suite", name = "BootySuite", version = Suite.version, apiVersion = 1, hosts = {}, entries = {}, views = {}, controllers = {}, order = {}, providers = {}}
 Suite.Shell = Shell
 local preferredOrder = {"roster", "raid", "statistics", "raidStatistics", "csr", "profiler", "plugins", "about"}
 local preferredMenuProducts = {"guild", "raider", "profiler"}

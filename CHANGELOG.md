@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.0.0-dev.27 — 2026-12-06
+
+- Register the Suite version with BootyLib for version reporting.
+
 ## 1.0.0-dev.26 — 2026-12-05
 
 - Remove Heading color from shared Settings. Suite profiles keep the skin choice.
