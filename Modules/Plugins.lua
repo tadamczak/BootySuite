@@ -1,4 +1,4 @@
-local Suite,Lib,UI=BootySuite,BootyLib,BootyLib.UI.Components
+local Suite,Lib,UI=BootySuite,BootyLib,BootyLib.UI.ComponentsAPI
 local Plugins={pending={}}
 Suite.Modules.Plugins=Plugins
 local function Flag(value) return value~=nil and value~=false and value~=0 end

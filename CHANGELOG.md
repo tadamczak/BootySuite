@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.0.0-dev.24 — 2026-12-05
+
+- Update shared UI integration. Requires BootyLib 0.2.0-dev.2 or later.
+
 ## 1.0.0-dev.23 — 2026-10-29
 
 - A page keybinding closes Suite when that page is already open; a different page binding switches to it. A minimized dashboard is restored.

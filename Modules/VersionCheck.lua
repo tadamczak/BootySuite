@@ -10,7 +10,7 @@ local QUERY_COOLDOWN = 60
 local DOWNLOAD_URL = "https://github.com/tadamczak/BootySuite/releases/latest"
 
 function VersionCheck.Create(options)
-    local UI = Booty.UI.Components
+    local UI = Booty.UI.ComponentsAPI
     local releaseVersion = options.releaseVersion
     local peerVersion = options.addonVersion or releaseVersion
     local frame = UI.CreateContainer(nil, UIParent)
