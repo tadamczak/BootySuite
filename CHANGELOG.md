@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.0.0-dev.29 — 2026-12-06
+
+- Keep the About window artwork available when opening it in Suite.
+
 ## 1.0.0-dev.28 — 2026-12-06
 
 - Apply About window artwork through BootyLib.

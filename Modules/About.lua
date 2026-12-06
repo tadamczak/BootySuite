@@ -11,7 +11,7 @@ function About.Create(page, version, options)
     title:Show()
     local artwork = Booty.UI.ComponentsAPI.CreateTexture(page, nil, "ARTWORK")
     artwork:SetPoint("RIGHT", page, "RIGHT", -4, 0)
-    UI.SetTextureSource(artwork, "Interface\\AddOns\\BootyLib\\Textures\\AboutArtwork", 0.066, 0.934, 0, 1)
+    Booty.UI.ComponentsAPI.SetTextureSource(artwork, "Interface\\AddOns\\BootyLib\\Textures\\AboutArtwork", 0.066, 0.934, 0, 1)
     artwork:SetAlpha(0.88)
     local function ResizeArtwork()
         local pageWidth, pageHeight = page:GetWidth() or 840, page:GetHeight() or 400
