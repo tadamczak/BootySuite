@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.0.0-dev.28 — 2026-12-06
+
+- Apply About window artwork through BootyLib.
+
 ## 1.0.0-dev.27 — 2026-12-06
 
 - Register the Suite version with BootyLib for version reporting.
