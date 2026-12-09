@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.0.0-dev.31 — 2026-12-09
+
+- Complete Core preference ownership and host/presentation boundaries without changing layout or commands.
+- Delegate Resume to the shared product lifecycle; retain docking, profiles and diagnostic entry points.
+
 ## 1.0.0-dev.30 — 2026-12-09
 
 - Separate product composition, Core lifecycle/settings, host navigation and feature screens while retaining commands, profiles and diagnostics.

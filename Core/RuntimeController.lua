@@ -3,9 +3,9 @@ Suite.Core.RuntimeController = {}
 function Suite.Core.RuntimeController.Create(host, options)
     local runtime = {initialized=false}
     local function Initialize()
-        host.dashboard = options.dashboard.CreateWindow(Suite.version)
-        host.versionCheck = options.CreateVersionCheck(host.dashboard.frame)
-        host.minimap = options.dashboard.Bind(host.dashboard, {
+        local owner = options.presentation.CreateWindow(Suite.version)
+        host.versionCheck = options.CreateVersionCheck(owner)
+        options.presentation.Bind({
             GetDatabase=Suite.GetDatabase, ToggleSettings=host.ToggleSettings,
             RefreshLayout=function() return Suite.RefreshLayout() end,
             SetNavigationVisible=host.SetNavigationVisible, HideActive=host.HideActive,
@@ -31,12 +31,7 @@ function Suite.Core.RuntimeController.Create(host, options)
                 end
             end
             if host.versionCheck then Release(host.versionCheck.Stop) end
-            local view=host.dashboard
-            if view then
-                Release(options.dashboard.Stop,view)
-                if view.minimap then Release(view.minimap.Hide,view.minimap) end
-                Release(view.frame.Hide,view.frame)
-            end
+            Release(options.presentation.Stop)
             return false,runtime.failure
         end
         return result

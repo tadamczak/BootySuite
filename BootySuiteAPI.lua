@@ -1,7 +1,10 @@
 local Suite, Lib = BootySuite, BootyLib
 local Features = Suite.Features
 local Plugins, Shell, pluginActions
+local presentation=Features.DashboardScreen.Create(function(key,value) Shell[key]=value end, {
+    ensure=Suite.GetDatabase, get=Suite.GetSetting, set=Suite.SetSetting})
 Shell = Features.HostController.Create({
+    presentation=presentation, preferences=Suite.Core.DatabaseService,
     GetPending=function(name) return Plugins.GetPending(name) end,
     CreatePlugins=function(parent,host) return Features.PluginsScreen.Create(parent,host,pluginActions) end,
     CreateAbout=function(parent)
@@ -32,9 +35,9 @@ Suite.Modules.About=Features.AboutScreen
 Suite.Modules.VersionCheck={Create=function(options)
     return Features.VersionCheckController.Create(options,Suite.Core.DatabaseService,Features.VersionNotificationScreen.Create(options))
 end}
-Suite.Core.Settings.Configure(Shell)
+Suite.Core.Settings.Configure(Shell,presentation)
 Suite.Core.Runtime=Suite.Core.RuntimeController.Create(Shell,{
-    dashboard=Features.DashboardScreen,
+    presentation=presentation,
     CreateVersionCheck=function(owner)
         return Suite.Modules.VersionCheck.Create({addonVersion=Suite.version,releaseVersion=Suite.version,
             printMessage=Lib.Print,owner=owner,onStatusChanged=function(value,stamp)

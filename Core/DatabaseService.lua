@@ -40,3 +40,22 @@ function Suite.Core.DatabaseService.GetLastSuccessfulCheck() return BootySuiteDB
 function Suite.Core.DatabaseService.SetLatestKnownVersion(value) Suite.GetDatabase().latestKnownVersion=value end
 function Suite.Core.DatabaseService.SetLastSuccessfulCheck(value) Suite.GetDatabase().lastSuccessfulVersionCheck=value end
 Suite.Core.DatabaseService.Ensure=Suite.GetDatabase
+
+function Suite.Core.DatabaseService.IsInMenu(id)
+    local choices=Suite.GetDatabase().menuProducts
+    return not choices or choices[id]~=false
+end
+function Suite.Core.DatabaseService.IsInQuickMenu(id)
+    local choices=Suite.GetDatabase().quickMenuProducts
+    return not choices or choices[id]~=false
+end
+function Suite.Core.DatabaseService.SetInMenu(id,value)
+    local db=Suite.GetDatabase()
+    if type(db.menuProducts)~="table" then db.menuProducts={} end
+    db.menuProducts[id]=value
+end
+function Suite.Core.DatabaseService.SetInQuickMenu(id,value)
+    local db=Suite.GetDatabase()
+    db.quickMenuProducts=db.quickMenuProducts or {}
+    db.quickMenuProducts[id]=value
+end
