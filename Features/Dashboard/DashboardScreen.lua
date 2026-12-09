@@ -10,6 +10,12 @@ function Dashboard.Stop(view)
 end
 function Dashboard.Bind(view, options)
     local db = options.GetDatabase()
+    local committingHide=false
+    local function Report(ready,reason)
+        if ready==false then BootyLib.Print(reason) end
+        return ready,reason
+    end
+    local function Close() return Report(options.CloseWindow()) end
     view.statusBar = UI.Dashboard.CreateStatusBar(view.frame)
     view.frame.bootyStatusBar = view.statusBar
     view.settingsButton:SetScript("OnClick", options.ToggleSettings)
@@ -21,22 +27,40 @@ function Dashboard.Bind(view, options)
         saveGeometry = SaveGeometry, saveLootGeometry = SaveGeometry, refreshLayout = function() options.RefreshLayout() end,
         applyLayout = function() options.RefreshLayout() end, applyOrRefreshLayout = function() options.RefreshLayout() end,
         setNavigationVisible = function(shown)
-            options.SetNavigationVisible(shown)
+            -- Suspension is requested before shared chrome commits minimization.
+            if shown then options.SetNavigationVisible(true) end
         end})
+    local toggleMinimize=view.ToggleMinimize
+    view.ToggleMinimize=function(restoreOnly)
+        if not view.minimized then
+            local ready,reason=options.SetNavigationVisible(false)
+            if ready==false then return false,reason end
+        end
+        toggleMinimize(restoreOnly)
+        return true
+    end
+    view.minimizeButton:SetScript("OnClick",function() return Report(view.ToggleMinimize()) end)
+    view.closeButton:SetScript("OnClick",Close)
+    view.HideWindow=function()
+        committingHide=true
+        local ok,reason=pcall(view.frame.Hide,view.frame)
+        committingHide=false
+        if not ok then error(reason) end
+    end
     -- Bind the view first so the late login restore retains the Suite database.
     UI.Dashboard.RestoreGeometry(view.frame, db)
     view.frame:Hide()
     local hide = view.frame:GetScript("OnHide")
     view.frame:SetScript("OnHide", function()
         if hide then hide() end
-        options.HideActive()
+        if not committingHide then Report(options.WindowHidden()) end
     end)
     local minimap = UI.Dashboard.CreateMinimapButton({name = "BootySuiteMinimapButton", title = "Booty Suite", ensureDatabase = options.GetDatabase,
         getAngle = function() return db.minimap.angle end, getPosition = function() return db.minimap.x, db.minimap.y end,
         setPosition = function(x, y) options.SaveMinimapPosition(x,y) end,
         onOpen = function()
-            if view.frame:IsVisible() and not view.minimized then view.frame:Hide()
-            else options.OpenDefaultView() end
+            if view.frame:IsVisible() and not view.minimized then return Close()
+            else return options.OpenDefaultView() end
         end,
         onContextMenu = function(button)
             options.OpenQuickMenu(button)
@@ -71,8 +95,8 @@ function Dashboard.Create(publish, settings)
     function presentation.IsVisible() return view and view.frame:IsVisible() end
     function presentation.IsExpandedVisible() return presentation.IsVisible() and not view.minimized end
     function presentation.OpenWindow() return UI.Dashboard.OpenWindow(view) end
-    function presentation.ToggleWindow() return UI.Dashboard.ToggleWindow(view) end
-    function presentation.HideWindow() return view.frame:Hide() end
+    function presentation.HideWindow() return view.HideWindow() end
+    function presentation.RestoreWindow() return view.frame:Show() end
     function presentation.SetMinimapVisible(shown)
         if shown then view.minimap:Show() else view.minimap:Hide() end
     end
@@ -163,7 +187,7 @@ function Dashboard.Create(publish, settings)
         end
         Release(Dashboard.Stop,view)
         if view.minimap then Release(view.minimap.Hide,view.minimap) end
-        Release(view.frame.Hide,view.frame)
+        if view.HideWindow then Release(view.HideWindow) else Release(view.frame.Hide,view.frame) end
         if table.getn(failures)>0 then return false,table.concat(failures," ") end
         return true
     end

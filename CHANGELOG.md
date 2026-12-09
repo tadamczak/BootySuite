@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.0.0-dev.32 — 2026-12-09
+
+- Respect view cleanup refusal when closing or minimizing the dashboard through buttons, minimap, keybindings and host APIs.
+- Restore externally hidden views after refused cleanup and report errors without duplicating frames or subscriptions.
+
 ## 1.0.0-dev.31 — 2026-12-09
 
 - Complete Core preference ownership and host/presentation boundaries without changing layout or commands.

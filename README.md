@@ -19,6 +19,7 @@ Install `BootyLib` 1.0.1-dev.10 or later, `BootySuite` and the products you want
 Use `/bs` or `/booty` to list commands. `/bs open` or the minimap icon opens the dashboard; `/bs about` opens About and `/bs versions` lists versions of all installed Booty addons. Right click the icon for Quick Menu; Shift + left drag moves it. Use `/bs settings` for Settings and `/bs plugins` for the installed products. Loading changes take effect after `/reload`; Stop pauses a loaded product separately. Finish active raid sessions or profiler recordings before stopping or reloading.
 
 The dashboard remembers its position and size across login and `/reload`. Minimizing keeps its expanded window bounds for restoration.
+If the active view cannot close safely, closing or minimizing keeps it open and reports the reason.
 
 Use **Settings → General → Addon UI → General → Interface skin** to select the shared skin. BootySuite profiles save and restore that choice.
 

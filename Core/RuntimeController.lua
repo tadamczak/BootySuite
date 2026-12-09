@@ -8,7 +8,8 @@ function Suite.Core.RuntimeController.Create(host, options)
         options.presentation.Bind({
             GetDatabase=Suite.GetDatabase, ToggleSettings=host.ToggleSettings,
             RefreshLayout=function() return Suite.RefreshLayout() end,
-            SetNavigationVisible=host.SetNavigationVisible, HideActive=host.HideActive,
+            SetNavigationVisible=host.SetNavigationVisible,
+            CloseWindow=host.CloseWindow, WindowHidden=host.WindowHidden,
             SaveGeometry=Suite.Core.DatabaseService.SaveGeometry,
             SaveMinimapPosition=Suite.Core.DatabaseService.SaveMinimapPosition,
             OpenDefaultView=function() return host.OpenView(host.active or host.order[1]) end,

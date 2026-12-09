@@ -3,6 +3,7 @@ Suite.Features.HostController = {}
 function Suite.Features.HostController.Create(options)
 local presentation, preferences = options.presentation, options.preferences
 local subscribed = false
+local suspended
 local Shell = {id = "suite", name = "BootySuite", version = Suite.version, apiVersion = 1, hosts = {}, entries = {}, views = {}, controllers = {}, order = {}, providers = {}}
 -- Shell is the existing public host descriptor; this controller owns its registry.
 local preferredOrder = {"roster", "raid", "statistics", "raidStatistics", "csr", "profiler", "plugins", "about"}
@@ -64,8 +65,35 @@ local function RestoreActive(failure)
     if controller and presentation.IsVisible() and controller.Show then
         local ok,result,reason=pcall(controller.Show,controller)
         if not ok or result==false then failure=failure.." Restore failed: "..tostring(reason or result) end
+        suspended=nil
     end
     return false,failure
+end
+function Shell.HideActive()
+    local controller=Shell.active and Shell.controllers[Shell.active]
+    if not controller or suspended==controller then return true end
+    if controller.Hide then
+        local ok,result,reason=pcall(controller.Hide,controller)
+        if not ok or result==false then return RestoreActive(reason or tostring(result)) end
+    end
+    suspended=controller
+    return true
+end
+function Shell.CloseWindow()
+    local ready,reason=Shell.HideActive()
+    if not ready then return false,reason end
+    presentation.HideWindow()
+    return true
+end
+function Shell.WindowHidden()
+    -- Native/external hides have already changed visibility. Restore the owner
+    -- before restoring a view that refuses to release its transient work.
+    local ready,reason=Shell.HideActive()
+    if not ready then
+        presentation.RestoreWindow()
+        return RestoreActive(reason)
+    end
+    return true
 end
 function Shell.OpenView(id)
     if not Available(id) then Lib.Print("This section is unavailable. Guild sections require guild membership."); return false end
@@ -84,6 +112,7 @@ function Shell.OpenView(id)
     Shell.active = id; presentation.OpenWindow()
     host.window = presentation.GetOwnerWindow()
     presentation.ShowMount(Shell.views[id]); if controller.Show then controller:Show() end
+    suspended=nil
     presentation.SetActive(id)
     Suite.RefreshLayout(); return controller
 end
@@ -92,7 +121,8 @@ function Shell.ToggleView(id)
     local entry = Shell.entries[id]
     if not Shell.IsInMenu(entry.product.id) then return Shell.hosts[entry.product.id].ToggleDetachedView(id) end
     if Shell.active == id and presentation.IsExpandedVisible() then
-        presentation.ToggleWindow()
+        local ready,reason=Shell.CloseWindow()
+        if not ready then return false,reason end
         return Shell.controllers[id] or true
     end
     return Shell.OpenView(id)
@@ -117,10 +147,22 @@ function Shell.Attach(product)
         GetPresentationSetting = Suite.GetSetting})
     host.IsIntegrated = function() return true end
     local close = host.Close
+    host.Close = function()
+        local ok,ready,reason=pcall(close)
+        if not ok or ready==false then
+            local failure=reason or tostring(ready)
+            local active=Shell.active and Shell.entries[Shell.active]
+            if active and active.product==product then return RestoreActive(failure) end
+            return false,failure
+        end
+        return ready
+    end
     host.Hide = function()
-        local ready, reason = close()
+        local ready, reason = host.Close()
         if ready == false then return false, reason end
-        for _, item in ipairs(product.views) do if Shell.active == item.id then presentation.HideWindow() end end
+        for _, item in ipairs(product.views) do
+            if Shell.active == item.id then suspended=Shell.controllers[item.id];presentation.HideWindow() end
+        end
         return true
     end
     Shell.hosts[product.id] = host; table.insert(Shell.providers, product)
@@ -188,16 +230,16 @@ function Shell.SetInMenu(productId, enabled)
     return true
 end
 function Shell.SetNavigationVisible(shown)
+    if not shown then
+        local ready,reason=Shell.HideActive()
+        if not ready then return false,reason end
+    end
     presentation.SetNavigationVisible(shown)
     local controller=Shell.active and Shell.controllers[Shell.active]
     if controller then
-        if shown and controller.Show then controller:Show()
-        elseif not shown and controller.Hide then controller:Hide() end
+        if shown and controller.Show then controller:Show();suspended=nil end
     end
-end
-function Shell.HideActive()
-    local controller=Shell.active and Shell.controllers[Shell.active]
-    if controller and controller.Hide then return controller:Hide() end
+    return true
 end
 function Shell.OpenQuickMenu(button)
     presentation.OpenQuickMenu(button,Shell.GetQuickMenu)
