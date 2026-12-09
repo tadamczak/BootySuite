@@ -1,15 +1,14 @@
 local Booty = BootySuite
 
-Booty.Modules.VersionCheck = Booty.Modules.VersionCheck or {}
-local VersionCheck = Booty.Modules.VersionCheck
+local VersionCheck = {}
+Booty.Features.VersionCheckController = VersionCheck
 
 local TOPIC = "VERSION"
 local QUERY = "QUERY"
 local RESPONSE = "RESPONSE"
 local QUERY_COOLDOWN = 60
-local DOWNLOAD_URL = "https://github.com/tadamczak/BootySuite/releases/latest"
 
-function VersionCheck.Create(options)
+function VersionCheck.Create(options, database, notification)
     local UI = Booty.UI.ComponentsAPI
     local releaseVersion = options.releaseVersion
     local peerVersion = options.addonVersion or releaseVersion
@@ -20,55 +19,24 @@ function VersionCheck.Create(options)
     local welcomeShown = false
     local checkDeadline = nil
     local status = "Failed to check for update. Check GitHub for latest version."
-    local updateDialog
 
     local function SetStatus(value, successful)
         status = value
         if successful then
-            Booty.Database.Ensure()
-            BootySuiteDB.lastSuccessfulVersionCheck = time()
+            database.Ensure()
+            database.SetLastSuccessfulCheck(time())
         end
-        if options.onStatusChanged then options.onStatusChanged(value, BootySuiteDB and BootySuiteDB.lastSuccessfulVersionCheck) end
-    end
-
-    local function ShowUpdate(remoteVersion)
-        if not updateDialog then
-            updateDialog = UI.CreateTextEditor("BootySuiteUpdateAvailable", "Booty Suite Update Available", 120)
-            updateDialog.save:Hide()
-            updateDialog.cancel:SetText("Close")
-            updateDialog.edit:SetScript("OnTextChanged", nil)
-            updateDialog.counter:ClearAllPoints()
-            updateDialog.counter:SetPoint("TOPLEFT", updateDialog, "TOPLEFT", 16, -42)
-            updateDialog.counter:SetWidth(398)
-            updateDialog.counter:SetJustifyH("LEFT")
-            updateDialog.counter:SetJustifyV("TOP")
-            if UI.WindowStack then UI.WindowStack.SetOwner(updateDialog, options.owner) end
-            UI.RegisterEscapeDialog(updateDialog)
-        end
-        local message = "A newer Booty Suite version is available: " .. remoteVersion .. "\nInstalled version: " .. peerVersion .. "\nDownload it from GitHub Releases."
-        updateDialog.counter:SetText(message)
-        local messageHeight = math.ceil(UI.MeasureTextHeight(updateDialog.counter, 398))
-        updateDialog.counter:SetHeight(messageHeight)
-        updateDialog.bootyEditorTopInset = 42 + messageHeight + 12
-        updateDialog:SetHeight(math.max(250, updateDialog.bootyEditorTopInset + 52 + 50))
-        updateDialog.scroll:ClearAllPoints()
-        updateDialog.scroll:SetPoint("TOPLEFT", updateDialog, "TOPLEFT", 16, -updateDialog.bootyEditorTopInset)
-        updateDialog.scroll:SetPoint("BOTTOMRIGHT", updateDialog, "BOTTOMRIGHT", -32, 52)
-        updateDialog:Open(DOWNLOAD_URL)
-        updateDialog:SetMessage(message, false)
-        updateDialog.counter:SetTextColor(1, 1, 1)
-        updateDialog.edit:HighlightText()
-        updateDialog.edit:ClearFocus()
+        if options.onStatusChanged then options.onStatusChanged(value, database.GetLastSuccessfulCheck()) end
     end
 
     local function Notify(remoteVersion)
-        Booty.Database.Ensure()
-        BootySuiteDB.latestKnownVersion = Booty.Services.Version.SelectLatest(BootySuiteDB.latestKnownVersion, remoteVersion)
+        database.Ensure()
+        database.SetLatestKnownVersion(Booty.Services.Version.SelectLatest(database.GetLatestKnownVersion(), remoteVersion))
         SetStatus("New version available!", true)
         if shownVersions[remoteVersion] then return end
         shownVersions[remoteVersion] = true
         DEFAULT_CHAT_FRAME:AddMessage("|cffffcc00Booty Suite:|r New version " .. remoteVersion .. " is available. Installed version: " .. peerVersion .. ".")
-        ShowUpdate(remoteVersion)
+        notification.Show(remoteVersion)
     end
 
     local function SendQuery(force)
@@ -87,7 +55,7 @@ function VersionCheck.Create(options)
                 if checkDeadline and GetTime() >= checkDeadline then
                     checkDeadline = nil
                     this:SetScript("OnUpdate", nil)
-                    if Booty.Services.Version.IsNewer(BootySuiteDB and BootySuiteDB.latestKnownVersion, peerVersion) then
+                    if Booty.Services.Version.IsNewer(database.GetLatestKnownVersion(), peerVersion) then
                         SetStatus("New version available!", false)
                     elseif status ~= "New version available!" then
                         SetStatus("Up to date!", false)
@@ -96,7 +64,7 @@ function VersionCheck.Create(options)
             end)
         else
             checkDeadline = nil; frame:SetScript("OnUpdate", nil)
-            if Booty.Services.Version.IsNewer(BootySuiteDB and BootySuiteDB.latestKnownVersion, peerVersion) then
+            if Booty.Services.Version.IsNewer(database.GetLatestKnownVersion(), peerVersion) then
                 SetStatus("New version available!", false)
             else SetStatus("Failed to check for update. Check GitHub for latest version.", false) end
         end
@@ -121,7 +89,7 @@ function VersionCheck.Create(options)
         elseif event == "PLAYER_ENTERING_WORLD" then
             if not welcomeShown then
                 welcomeShown = true
-                Booty.Database.Ensure()
+                database.Ensure()
                 if not Booty.GetSetting("suppressLoginMessage") then
                     DEFAULT_CHAT_FRAME:AddMessage("|cffffcc00Booty Suite " .. options.addonVersion .. " loaded.|r Type |cffffffff/bs|r to open the addon.")
                 end
@@ -131,6 +99,14 @@ function VersionCheck.Create(options)
     end)
 
     return {
+        Stop = function()
+            checkDeadline=nil
+            frame:SetScript("OnUpdate",nil)
+            frame:SetScript("OnEvent",nil)
+            frame:UnregisterEvent("CHAT_MSG_ADDON")
+            frame:UnregisterEvent("PLAYER_ENTERING_WORLD")
+            notification.Hide()
+        end,
         CheckNow = function()
             local sent = SendQuery(true)
             if sent > 0 then
@@ -140,9 +116,9 @@ function VersionCheck.Create(options)
             end
             return sent
         end,
-        GetLatestKnownVersion = function() return BootySuiteDB and BootySuiteDB.latestKnownVersion end,
+        GetLatestKnownVersion = function() return database.GetLatestKnownVersion() end,
         GetStatus = function() return status end,
-        GetLastSuccessfulCheck = function() return BootySuiteDB and BootySuiteDB.lastSuccessfulVersionCheck end,
+        GetLastSuccessfulCheck = function() return database.GetLastSuccessfulCheck() end,
         HandleMessage = HandleMessage,
         frame = frame,
     }

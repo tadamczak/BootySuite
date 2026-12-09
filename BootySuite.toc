@@ -2,14 +2,23 @@
 ## Title: Booty Suite
 ## Notes: Optional shared dashboard and plugin manager for Booty addons.
 ## Author: Mukla
-## Version: 1.0.0-dev.29
+## Version: 1.0.0-dev.30
 ## Dependencies: BootyLib
 ## OptionalDeps: BootyGuild, BootyRaider, BootyProfiler, BootyActionBars
 ## SavedVariables: BootySuiteDB
 
 Core\Bootstrap.lua
+Core\DatabaseService.lua
+Core\Settings.lua
+Core\DiagnosticsAPI.lua
 Services\AddonMessageService.lua
-Modules\VersionCheck.lua
-Modules\About.lua
-Modules\Plugins.lua
-BootySuite.lua
+Features\About\VersionNotificationScreen.lua
+Features\About\VersionCheckController.lua
+Features\About\AboutScreen.lua
+Features\Plugins\AddonLoaderAdapter.lua
+Features\Plugins\PluginsController.lua
+Features\Plugins\PluginsScreen.lua
+Features\Dashboard\DashboardScreen.lua
+Features\Host\HostController.lua
+Core\RuntimeController.lua
+BootySuiteAPI.lua

@@ -1,6 +1,8 @@
 local Suite, Lib, UI = BootySuite, BootyLib, BootyLib.UI.ComponentsAPI
+Suite.Features.HostController = {}
+function Suite.Features.HostController.Create(options)
 local Shell = {id = "suite", name = "BootySuite", version = Suite.version, apiVersion = 1, hosts = {}, entries = {}, views = {}, controllers = {}, order = {}, providers = {}}
-Suite.Shell = Shell
+-- Shell is the existing public host descriptor; this controller owns its registry.
 local preferredOrder = {"roster", "raid", "statistics", "raidStatistics", "csr", "profiler", "plugins", "about"}
 local preferredMenuProducts = {"guild", "raider", "profiler"}
 function Shell.IsInMenu(productId)
@@ -16,7 +18,7 @@ function Shell.IsProductAvailable(product)
     if product.id == "suite" then return true end
     if not product.initialized then return false end
     local name = product.addonName or product.name
-    local pending = Suite.Modules.Plugins.pending[name]
+    local pending = options.GetPending(name)
     if pending == false then return false end
     if not Shell.inventory then Shell.inventory, Shell.inventoryKnown = Lib.Core.ProductCommands.Inventory() end
     return not Shell.inventoryKnown or Shell.inventory[name] ~= nil and Shell.inventory[name].enabled
@@ -72,6 +74,14 @@ function Shell.GetView(id)
     if controller then Shell.controllers[id] = controller end
     return controller
 end
+local function RestoreActive(failure)
+    local controller=Shell.active and Shell.controllers[Shell.active]
+    if controller and Shell.dashboard.frame:IsVisible() and controller.Show then
+        local ok,result,reason=pcall(controller.Show,controller)
+        if not ok or result==false then failure=failure.." Restore failed: "..tostring(reason or result) end
+    end
+    return false,failure
+end
 function Shell.OpenView(id)
     if not Available(id) then Lib.Print("This section is unavailable. Guild sections require guild membership."); return false end
     local controller = Shell.GetView(id)
@@ -81,8 +91,8 @@ function Shell.OpenView(id)
     if Shell.active and Shell.active ~= id then
         local previous = Shell.controllers[Shell.active]
         if previous and previous.Hide then
-            local ready, reason = previous:Hide()
-            if ready == false then return false, reason end
+            local ok, ready, reason = pcall(previous.Hide,previous)
+            if not ok or ready == false then return RestoreActive(reason or tostring(ready)) end
         end
         if Shell.views[Shell.active] then Shell.views[Shell.active]:Hide() end
     end
@@ -110,50 +120,6 @@ end
 function Shell.ToggleSettings(owner)
     if not owner or not owner.GetFrameLevel then owner=Shell.dashboard and Shell.dashboard.frame end
     return Lib.Core.SettingsHost.Toggle(Shell,{integrated=true,window=owner},Shell.providers)
-end
-function Shell.Initialize()
-    local db = Suite.GetDatabase()
-    Shell.dashboard = UI.Dashboard.CreateWindow(Suite.version, {name = "BootySuiteDashboard", title = "Booty Suite"})
-    local view = Shell.dashboard
-    Shell.versionCheck = Suite.Modules.VersionCheck.Create({addonVersion = Suite.version, releaseVersion = Suite.version, printMessage = Lib.Print, owner = view.frame,
-        onStatusChanged = function(value, stamp) local about = Shell.controllers.about; if about and about.SetUpdateStatus then about:SetUpdateStatus(value, stamp) end end})
-    view.statusBar = UI.Dashboard.CreateStatusBar(view.frame)
-    view.frame.bootyStatusBar = view.statusBar
-    view.settingsButton:SetScript("OnClick", Shell.ToggleSettings)
-    local function SaveGeometry()
-        db.windowWidth, db.windowHeight = view.frame:GetWidth(), view.frame:GetHeight()
-        db.windowLeft, db.windowBottom = view.frame:GetLeft(), view.frame:GetBottom()
-    end
-    UI.Dashboard.BindWindow(view, {isLootMasterMode = function() return false end, isTabLayout = function() return db.menuStyle ~= "buttons" end,
-        statusBar = view.statusBar,
-        saveGeometry = SaveGeometry, saveLootGeometry = SaveGeometry, refreshLayout = function() Suite.RefreshLayout() end,
-        applyLayout = function() Suite.RefreshLayout() end, applyOrRefreshLayout = function() Suite.RefreshLayout() end,
-        setNavigationVisible = function(shown)
-            if Shell.navigation then for _, button in pairs(Shell.navigation.buttons) do if shown and button.navigationIncluded ~= false then button:Show() else button:Hide() end end end
-            local controller = Shell.active and Shell.controllers[Shell.active]
-            if controller then if shown and controller.Show then controller:Show() elseif not shown and controller.Hide then controller:Hide() end end
-        end})
-    -- Bind the view first so the late login restore retains the Suite database.
-    UI.Dashboard.RestoreGeometry(view.frame, db)
-    view.frame:Hide()
-    local hide = view.frame:GetScript("OnHide")
-    view.frame:SetScript("OnHide", function()
-        if hide then hide() end
-        if Shell.active and Shell.controllers[Shell.active] and Shell.controllers[Shell.active].Hide then Shell.controllers[Shell.active]:Hide() end
-    end)
-    Shell.minimap = UI.Dashboard.CreateMinimapButton({name = "BootySuiteMinimapButton", title = "Booty Suite", ensureDatabase = Suite.GetDatabase,
-        getAngle = function() return db.minimap.angle end, getPosition = function() return db.minimap.x, db.minimap.y end,
-        setPosition = function(x, y) db.minimap.x, db.minimap.y = x, y end,
-        onOpen = function()
-            if view.frame:IsVisible() and not view.minimized then view.frame:Hide()
-            else Shell.OpenView(Shell.active or Shell.order[1]) end
-        end,
-        onContextMenu = function(button)
-            if not Shell.menu then Shell.menu = UI.CreateCascadingMenu(function(action) if type(action) == "function" then action() end end) end
-            Shell.menu:Open(button, Shell.GetQuickMenu())
-        end})
-    Shell.minimap.Position()
-    if db.hideMinimapIcon then Shell.minimap:Hide() end
 end
 function Shell.Attach(product)
     if Shell.hosts[product.id] then return Shell.hosts[product.id] end
@@ -216,17 +182,16 @@ function Shell.SetInMenu(productId, enabled)
         if Shell.active == view.id and controller and controller.Hide then
             local ok, result, reason = pcall(controller.Hide, controller)
             if not ok or result == false then
-                local message = reason or tostring(result)
-                if Shell.dashboard.frame:IsVisible() and controller.Show then
-                    local restored, value, detail = pcall(controller.Show, controller)
-                    if not restored or value == false then message = message .. " Restore failed: " .. tostring(detail or value) end
-                end
-                return false, message
+                return RestoreActive(reason or tostring(result))
             end
         end
     end
     local ok, result, reason = pcall(host.CloseDetachedViews)
-    if not ok or result == false then return false, reason or tostring(result) end
+    if not ok or result == false then
+        local failure=reason or tostring(result)
+        if wasActive then return RestoreActive(failure) end
+        return false,failure
+    end
     for _, view in ipairs(product.views) do
         if Shell.views[view.id] then Shell.views[view.id]:Hide(); Dock(view.id) end
     end
@@ -238,6 +203,26 @@ function Shell.SetInMenu(productId, enabled)
     if wasActive and not enabled and Shell.active ~= "plugins" then Shell.OpenView("plugins") end
     if Shell.menu then Shell.menu:Close() end
     return true
+end
+function Shell.SetNavigationVisible(shown)
+    if Shell.navigation then
+        for _,button in pairs(Shell.navigation.buttons) do
+            if shown and button.navigationIncluded ~= false then button:Show() else button:Hide() end
+        end
+    end
+    local controller=Shell.active and Shell.controllers[Shell.active]
+    if controller then
+        if shown and controller.Show then controller:Show()
+        elseif not shown and controller.Hide then controller:Hide() end
+    end
+end
+function Shell.HideActive()
+    local controller=Shell.active and Shell.controllers[Shell.active]
+    if controller and controller.Hide then return controller:Hide() end
+end
+function Shell.OpenQuickMenu(button)
+    if not Shell.menu then Shell.menu=UI.CreateCascadingMenu(function(action) if type(action)=="function" then action() end end) end
+    Shell.menu:Open(button,Shell.GetQuickMenu())
 end
 function Shell.GetQuickMenu()
     Shell.inventory, Shell.inventoryKnown = Lib.Core.ProductCommands.Inventory()
@@ -259,7 +244,7 @@ function Shell.GetQuickMenu()
     table.insert(items, {text = "About", icon = "about", action = function() Shell.OpenView("about") end})
     return items
 end
-function Suite.RefreshLayout()
+function Shell.RefreshLayout()
     local view = Shell.dashboard
     if not view then return end
     if Shell.navigation then Shell.navigation.Apply() else UI.Dashboard.ApplyChrome(view, Suite.GetSetting) end
@@ -281,7 +266,7 @@ function Shell.FitContentWidth(required)
     end
     return view.frame:GetWidth()-inset
 end
-function Suite.RefreshProductAvailability()
+function Shell.RefreshProductAvailability()
     if Shell.dashboard then Shell.Ready() end
     if Shell.menu then Shell.menu:Close() end
     if Shell.active and not Available(Shell.active) then Shell.OpenView("plugins") end
@@ -289,17 +274,15 @@ function Suite.RefreshProductAvailability()
 end
 function Shell.Ready()
     Shell.inventory, Shell.inventoryKnown = Lib.Core.ProductCommands.Inventory()
-    local builtins = {id = "suite", name = "BootySuite", views = {
-        {id = "plugins", label = "Plugins", icon = "groups", create = Suite.Modules.Plugins.Create},
-        {id = "about", label = "About", icon = "about", create = function(parent)
-            local controller = Suite.Modules.About.Create(parent, Suite.version, {
-                checkVersion = Shell.versionCheck.CheckNow, getVersionStatus = Shell.versionCheck.GetStatus,
-                getLastSuccessfulCheck = Shell.versionCheck.GetLastSuccessfulCheck})
-            controller.frame = parent
-            return controller
-        end}}}
+    local builtins = Shell.builtins
+    if not builtins then
+    builtins = {id = "suite", name = "BootySuite", views = {
+        {id = "plugins", label = "Plugins", icon = "groups", create = options.CreatePlugins},
+        {id = "about", label = "About", icon = "about", create = options.CreateAbout}}}
+    Shell.builtins = builtins
+    end
     for _, item in ipairs(builtins.views) do Shell.entries[item.id] = {product = builtins, view = item} end
-    Shell.hosts.suite = {standalone = false, integrated = true, window = Shell.dashboard.frame, OpenSettings = Shell.OpenSettings, Print = Lib.Print, FitContentWidth = Shell.FitContentWidth}
+    Shell.hosts.suite = Shell.hosts.suite or {standalone = false, integrated = true, window = Shell.dashboard.frame, OpenSettings = Shell.OpenSettings, Print = Lib.Print, FitContentWidth = Shell.FitContentWidth}
     local order, items, seen, usedIcons = {}, {}, {}, {}
     local fallbackIcons = {"info", "analyze", "health", "memory", "rules", "loot_tools", "raid_tools", "link", "dice"}
     local function AddView(id)
@@ -341,54 +324,6 @@ function Shell.Ready()
     Lib.Subscribe("GUILD_ROSTER_UPDATE", Shell, function() Shell.navigation.RefreshAvailability() end)
     Suite.RefreshLayout()
 end
-function Shell.GetSettings()
-    return {db = Suite.GetDatabase(), fields = {
-        {key = "menuStyle", label = "Menu style", type = "choice", path = {"Addon UI", "General"}, choices = {{value = "buttons", text = "Sidebar"}, {value = "tabs", text = "Top tabs"}, {value = "bottomTabs", text = "Bottom tabs"}}, onChange = Suite.RefreshLayout},
-        {key = "useIconTabs", label = "Use icons in tabs", type = "checkbox", path = {"Addon UI", "General"}, onChange = Suite.RefreshLayout},
-        {key = "hideHeaderBar", label = "Hide header bar", type = "checkbox", path = {"Addon UI", "Layout"}, onChange = Suite.RefreshLayout},
-        {key = "hideHeaderLogo", label = "Hide header logo", type = "checkbox", path = {"Addon UI", "Layout"}, onChange = Suite.RefreshLayout},
-        {key = "hideHeaderName", label = "Hide header name", type = "checkbox", path = {"Addon UI", "Layout"}, onChange = Suite.RefreshLayout},
-        {key = "hideStatusVersionBar", label = "Hide status/version bar", type = "checkbox", path = {"Addon UI", "Layout"}, onChange = Suite.RefreshLayout},
-        {key = "hideMinimapIcon", label = "Hide minimap icon", type = "checkbox", path = {"Addon UI", "General"}, onChange = function(value) if value then Shell.minimap:Hide() else Shell.minimap:Show() end end},
-    }}
-end
-table.insert(Shell.providers, Shell)
-local function ApplyAppearance()
-    local db = Lib.Data.Ensure("lib")
-    UI.ApplySkinPreferences(db.uiSkin)
-end
-table.insert(Shell.providers, {id = "lib", name = "BootyLib", OnSettingsProfileApplied = function(keys)
-    if keys.uiSkin then ApplyAppearance() end
-end, GetSettings = function()
-    return {db = Lib.Data.Ensure("lib"), fields = {
-        {key = "uiSkin", label = "Interface skin", type = "choice", path = {"Addon UI", "General"}, default = "classic",
-            choices = UI.GetSkinChoices(), onChange = ApplyAppearance},
-        {key = "chatActionLogs", label = "Chat action logs", type = "checkbox", path = {"Addon UI", "General"}},
-        {key = "suppressLoginMessage", label = "Suppress login message", type = "checkbox", path = {"Addon UI", "General"}},
-    }}
-end})
-function Suite.GetProfilingTargets()
-    local diagnostics = Lib.Diagnostics
-    local descriptor = diagnostics.CreateProfilingDescriptor(Suite.version,
-        "Suite navigation, product presentation, settings opening (including the dashboard cog) and dashboard layout. Feature-controller work is attributed separately when selected.")
-    diagnostics.AddProfilingFunction(descriptor, Shell, "OpenView", "Open view")
-    diagnostics.AddProfilingFunction(descriptor, Shell, "OpenProduct", "Open product")
-    diagnostics.AddProfilingFunction(descriptor, Shell, "OpenSettings", "Open settings")
-    diagnostics.AddProfilingFunction(descriptor, Suite, "RefreshLayout", "Dashboard layout")
-    diagnostics.AddProfilingScript(descriptor, Shell.dashboard and Shell.dashboard.settingsButton, "OnClick", "Dashboard settings cog", true)
-    return descriptor
-end
-Lib.RegisterSuite(Shell)
-SlashCmdList = SlashCmdList or {}
-SLASH_BOOTYSUITE1 = "/bs"; SLASH_BOOTYSUITE2 = "/booty"
-SlashCmdList.BOOTYSUITE = function(message)
-    local _, _, command = string.find(tostring(message or ""), "^%s*(%S*)")
-    command = string.lower(command or "")
-    if command == "settings" then Shell.OpenSettings()
-    elseif command == "roll" then local raider = Lib.GetProduct("raider"); if raider and raider.Command then raider.Command(message) else Lib.Print("BootyRaider is not loaded.") end
-    elseif command == "plugins" then Shell.OpenView("plugins")
-    elseif command == "about" then Shell.OpenView("about")
-    elseif command == "versions" then Lib.Core.ProductCommands.PrintVersions()
-    elseif command == "open" then Shell.OpenView(Shell.active or Shell.order[1])
-    else Lib.Core.ProductCommands.Help("BootySuite", "/bs") end
+
+    return Shell
 end

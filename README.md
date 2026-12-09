@@ -29,6 +29,8 @@ Plugins uses a compact table with full addon names, versions and statuses. Actio
 Use **Open** in Plugins to select an addon's main tab. Clear **Add to menu** to
 open it in a separate window instead. Adding it again restores all its tabs
 immediately. The choice is saved and keeps the addon's work and settings.
+If a window cannot close safely, Suite keeps the previous menu choice and restores
+the view, reporting why the change was refused.
 BootyLib and BootySuite have no separate feature tab, so these controls are
 disabled for them. Enable unloaded addons and reload before opening them.
 
@@ -40,7 +42,9 @@ If Stop cannot close the product's windows safely, its work stays paused. Resume
 
 ## Migration
 
-To import previous data, keep **Booty Legacy Data Import** enabled alongside the new products. Its historical `MuklaOfficerSuite` folder name lets the client load your previous save file. Existing data and settings are imported without clearing their old source. Keep the previous SavedVariables until raid history, loot and profiles have been checked in game.
+The legacy importer is withdrawn from the current installation. Keep archived
+SavedVariables and migration backups until raid history, loot and profiles have
+been checked in game. Updating Suite does not require deleting existing data.
 
 Settings and each dialog open above the window that launched them. Clicking a window brings its related windows forward together.
 

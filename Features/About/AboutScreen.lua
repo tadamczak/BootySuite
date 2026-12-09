@@ -1,8 +1,7 @@
 local Booty = BootySuite
 
-Booty.Modules = Booty.Modules or {}
 local About = {}
-Booty.Modules.About = About
+Booty.Features.AboutScreen = About
 
 function About.Create(page, version, options)
     local title = Booty.UI.ComponentsAPI.CreateHeading(page, "", 1, "gold", "about")

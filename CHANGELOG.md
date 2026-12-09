@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.0.0-dev.30 — 2026-12-09
+
+- Separate product composition, Core lifecycle/settings, host navigation and feature screens while retaining commands, profiles and diagnostics.
+- Reuse host instances and restore the active view when tab switching or docking cleanup is refused.
+
 ## 1.0.0-dev.29 — 2026-12-06
 
 - Keep the About window artwork available when opening it in Suite.
