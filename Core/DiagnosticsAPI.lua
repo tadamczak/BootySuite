@@ -7,7 +7,7 @@ function Suite.Core.DiagnosticsAPI.GetProfilingTargets(Shell)
     diagnostics.AddProfilingFunction(descriptor, Shell, "OpenView", "Open view")
     diagnostics.AddProfilingFunction(descriptor, Shell, "OpenProduct", "Open product")
     diagnostics.AddProfilingFunction(descriptor, Shell, "OpenSettings", "Open settings")
-    diagnostics.AddProfilingFunction(descriptor, Suite, "RefreshLayout", "Dashboard layout")
+    diagnostics.AddProfilingFunction(descriptor, Suite, "RefreshLayout", "Dashboard layout", false, 0, 0)
     diagnostics.AddProfilingScript(descriptor, Shell.dashboard and Shell.dashboard.settingsButton, "OnClick", "Dashboard settings cog", true)
     return descriptor
 end

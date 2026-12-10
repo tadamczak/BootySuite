@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.0.0-dev.33 — 2026-12-10
+
+- Declare verified profiling call signatures for safe BootyProfiler timing and heap attribution; gameplay behavior is unchanged.
+
 ## 1.0.0-dev.32 — 2026-12-09
 
 - Respect view cleanup refusal when closing or minimizing the dashboard through buttons, minimap, keybindings and host APIs.
