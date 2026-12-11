@@ -12,7 +12,7 @@ Booty Suite brings installed Booty addons into one World of Warcraft 1.12 dashbo
 
 ## Installation
 
-Install `BootyLib` 1.1.0-dev.6 or later, `BootySuite` and the products you want in `Interface/AddOns`. BootyGuild, BootyRaider, BootyProfiler and BootyActionBars can each be used with BootyLib alone. Adding Suite integrates their pages, settings and Quick Menu actions automatically.
+Install `BootyLib` 1.1.0-dev.8 or later, `BootySuite` and the products you want in `Interface/AddOns`. BootyGuild, BootyRaider, BootyProfiler and BootyActionBars can each be used with BootyLib alone. Adding Suite integrates their pages, settings and Quick Menu actions automatically.
 
 ## Usage
 
@@ -23,7 +23,7 @@ If the active view cannot close safely, closing or minimizing keeps it open and 
 
 Use **Settings → BootySuite → General → Interface skin** to select the shared skin. BootySuite profiles save and restore that choice. **BootySuite → Layout** contains the dashboard visibility options.
 
-Settings groups options by addon in the left menu. Click a branch to expand or collapse its pages. Click its cog again to close it. Under Profile, each addon has its own profile list and BootySuite has a combined list. Saving a Suite profile also saves the current addon profiles; missing selections get unique custom profiles. Loading the Suite profile selects and loads those named addon profiles. If a mapped profile was deleted, Suite recreates it from its saved backup. BootyLib has no profile list. Reset restores preferences and keeps raid, guild and profiler history.
+Settings lists Profile first, followed by addons in alphabetical order. Click a branch to expand or collapse its pages. Click its cog again to close it. Under Profile, each addon has its own profile list and BootySuite has a combined list. Saving a Suite profile also saves the current addon profiles; missing selections get unique custom profiles. Loading the Suite profile selects and loads those named addon profiles. If a mapped profile was deleted, Suite recreates it from its saved backup. BootyLib has no profile list. Reset restores preferences and keeps raid, guild and profiler history.
 
 Plugins uses a compact table with full addon names, versions and statuses. Actions stay on the same row. Column widths follow their contents, with small fixed gaps. Plugins fits the full table by setting the minimum window width it needs; there is no horizontal scrolling. Other tabs retain their normal resize limits. Hover an addon name for its description. The Menu and Quick columns independently choose where each addon appears. **Add to menu** controls only the window tabs; **Add to Quick Menu** independently controls the minimap menu. Disabled or unavailable addons appear in neither menu. Assign shortcuts under **Booty addons and tabs** in WoW Key Bindings to open individual sections.
 

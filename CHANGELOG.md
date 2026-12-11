@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.0.0-dev.35 — 2026-12-11
+
+- Use the full available width for the update notice's copyable release link.
+
 ## 1.0.0-dev.34 — 2026-12-11
 
 - Put shared appearance and Suite preferences under BootySuite → General, with dashboard visibility under BootySuite → Layout.
