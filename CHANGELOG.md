@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.0.0-dev.34 — 2026-12-11
+
+- Put shared appearance and Suite preferences under BootySuite → General, with dashboard visibility under BootySuite → Layout.
+
 ## 1.0.0-dev.33 — 2026-12-10
 
 - Declare verified profiling call signatures for safe BootyProfiler timing and heap attribution; gameplay behavior is unchanged.
