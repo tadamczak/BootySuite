@@ -1,4 +1,4 @@
-BootySuite = {version = "1.0.0-dev.35", Core = {}, Modules = {}, Features = {}, Services = {}, Database = {}}
+BootySuite = {version = "1.0.0-dev.36", Core = {}, Modules = {}, Features = {}, Services = {}, Database = {}}
 local Suite, Lib = BootySuite, BootyLib
 Suite.UI = Lib.UI
 Suite.Core.Compatibility = Lib.Core.Compatibility

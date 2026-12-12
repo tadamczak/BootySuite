@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.0.0-dev.36 — 2026-12-12
+
+- Use the shared BootyLib About panel with Suite's existing update check.
+
 ## 1.0.0-dev.35 — 2026-12-11
 
 - Use the full available width for the update notice's copyable release link.

@@ -12,7 +12,7 @@ Booty Suite brings installed Booty addons into one World of Warcraft 1.12 dashbo
 
 ## Installation
 
-Install `BootyLib` 1.1.0-dev.8 or later, `BootySuite` and the products you want in `Interface/AddOns`. BootyGuild, BootyRaider, BootyProfiler and BootyActionBars can each be used with BootyLib alone. Adding Suite integrates their pages, settings and Quick Menu actions automatically.
+Install `BootyLib` 1.1.0-dev.20 or later, `BootySuite` and the products you want in `Interface/AddOns`. BootyGuild, BootyRaider, BootyProfiler and BootyActionBars can each be used with BootyLib alone. Adding Suite integrates their pages, settings and Quick Menu actions automatically.
 
 ## Usage
 
